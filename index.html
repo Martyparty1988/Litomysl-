@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Foodtruck Plán 2025</title>
+    
+    <!-- iOS specific meta tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Foodtruck Plán">
+    <link rel="apple-touch-icon" href="https://placehold.co/180x180/0a0a0a/FFE000?text=🍔">
+
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800;900&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0A0A0C;
+            --bg-card: #141418;
+            --border-color: rgba(255, 224, 0, 0.2);
+            --accent-primary: #FFE000; /* Electric Yellow */
+            --text-primary: #F0F2F5;
+            --text-secondary: #94A3B8;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Exo 2', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            /* Animated Grid Background */
+            background-image: 
+                linear-gradient(rgba(255, 224, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 224, 0, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: moveGrid 8s linear infinite;
+        }
+        @keyframes moveGrid {
+            from { background-position: 0 0; }
+            to { background-position: 40px 40px; }
+        }
+        .interactive-card, details.interactive-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transform: translateY(20px) perspective(1200px); /* Add perspective for 3D */
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s ease-out, box-shadow 0.3s ease; /* Smooth transition */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .interactive-card::before, details.interactive-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(255, 224, 0, 0.15), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+        .interactive-card:hover, details.interactive-card:hover {
+            box-shadow: 0 0 40px rgba(255, 224, 0, 0.1);
+        }
+        .interactive-card:hover::before, details.interactive-card:hover::before {
+            opacity: 1;
+        }
+        .btn:active {
+            transform: scale(0.97);
+            transition: transform 0.1s ease;
+        }
+        details > summary { list-style: none; cursor: pointer; }
+        details > summary::-webkit-details-marker { display: none; }
+        .summary-chevron { transition: transform 0.2s ease-in-out; }
+        details[open] .summary-chevron { transform: rotate(90deg); }
+        
+        /* --- Enhanced Countdown --- */
+        .countdown-box {
+            font-family: 'Roboto Mono', monospace;
+            background: linear-gradient(145deg, #1a1a1f, #101013);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-shadow: 0 0 10px var(--accent-primary), 0 0 20px var(--accent-primary);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 0 15px rgba(255, 224, 0, 0.1);
+            color: var(--accent-primary);
+            font-size: 2.5rem; /* Increased size */
+            line-height: 1;
+        }
+        
+        .timeline-icon {
+            background-color: var(--bg-dark);
+            border: 3px solid var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+        
+        /* --- Rotating Header Icons --- */
+        @keyframes rotate3d {
+            0% { transform: rotateY(0deg) rotateX(10deg); }
+            100% { transform: rotateY(360deg) rotateX(10deg); }
+        }
+        .rotating-icon {
+            animation: rotate3d 8s linear infinite;
+            width: 50px;
+            height: 50px;
+        }
+        
+        /* --- Glitch Effect for H1 (Unchanged) --- */
+        .glitch {
+            position: relative;
+            animation: glitch-shake 2.5s infinite;
+        }
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-dark);
+            overflow: hidden;
+        }
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00c1;
+            animation: glitch-anim-1 2s infinite linear reverse;
+        }
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00fff9, 2px 2px #ff00c1;
+            animation: glitch-anim-2 2s infinite linear reverse;
+        }
+        @keyframes glitch-anim-1 { 0%, 100% { clip-path: inset(45% 0 50% 0); } 20% { clip-path: inset(10% 0 85% 0); } 40% { clip-path: inset(60% 0 20% 0); } 60% { clip-path: inset(90% 0 5% 0); } 80% { clip-path: inset(30% 0 65% 0); } }
+        @keyframes glitch-anim-2 { 0%, 100% { clip-path: inset(5% 0 90% 0); } 20% { clip-path: inset(80% 0 5% 0); } 40% { clip-path: inset(25% 0 70% 0); } 60% { clip-path: inset(50% 0 45% 0); } 80% { clip-path: inset(95% 0 2% 0); } }
+        @keyframes glitch-shake { 0%, 100% { transform: skewX(0); } 48%, 52% { transform: skewX(2deg); } 50% { transform: skewX(-2deg); } }
+        
+        /* --- Scanline Effect (Unchanged) --- */
+        #scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            box-shadow: 0 0 20px var(--accent-primary);
+            opacity: 0.8;
+            transform: translateY(-100px); /* Start off-screen */
+            z-index: 9999;
+        }
+        
+        /* --- Decorative Corners (Unchanged) --- */
+        .corners { position: relative; }
+        .corners::before, .corners::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: var(--accent-primary);
+            border-style: solid;
+            opacity: 0.5;
+        }
+        .corners::before { top: -5px; left: -5px; border-width: 2px 0 0 2px; }
+        .corners::after { bottom: -5px; right: -5px; border-width: 0 2px 2px 0; }
+
+        /* Pulsing Button */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 40px rgba(255, 224, 0, 0.3); }
+            50% { box-shadow: 0 8px 50px rgba(255, 224, 0, 0.5); }
+        }
+        .pulse-btn {
+            animation: pulse 2s infinite;
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="scanline"></div>
+
+    <header class="p-6 text-center">
+        <div class="flex items-center justify-center gap-4">
+            <!-- Rotating Burger -->
+            <div class="rotating-icon">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g transform="translate(100 100)"><path d="M54.9,-32.3C66.8,-15.3,69.2,11.2,60.8,32.3C52.4,53.4,33.2,69.1,11.8,72.2C-9.6,75.3,-33.2,65.8,-48.9,49.2C-64.6,32.6,-72.3,8.9,-68.3,-12.3C-64.3,-33.5,-48.6,-52.3,-31.1,-62.4C-13.6,-72.5,5.7,-73.9,24.4,-65.4C43.1,-56.9,62.2,-38.5,54.9,-32.3Z" fill="#D97706"></path></g><g transform="translate(100 100) scale(0.7)"><path d="M54.9,-32.3C66.8,-15.3,69.2,11.2,60.8,32.3C52.4,53.4,33.2,69.1,11.8,72.2C-9.6,75.3,-33.2,65.8,-48.9,49.2C-64.6,32.6,-72.3,8.9,-68.3,-12.3C-64.3,-33.5,-48.6,-52.3,-31.1,-62.4C-13.6,-72.5,5.7,-73.9,24.4,-65.4C43.1,-56.9,62.2,-38.5,54.9,-32.3Z" fill="#FBBF24"></path></g><text x="50" y="115" font-family="Arial" font-size="80" fill="white" font-weight="bold">🍔</text></svg>
+            </div>
+            <h1 class="glitch text-4xl md:text-5xl font-black tracking-tighter text-white uppercase" data-text="Foodtruck Plán">
+                <span class="z-10">Foodtruck Plán</span>
+            </h1>
+            <!-- Rotating Taco -->
+            <div class="rotating-icon" style="animation-delay: -4s;">
+                 <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g transform="translate(100 100)"><path d="M54.9,-32.3C66.8,-15.3,69.2,11.2,60.8,32.3C52.4,53.4,33.2,69.1,11.8,72.2C-9.6,75.3,-33.2,65.8,-48.9,49.2C-64.6,32.6,-72.3,8.9,-68.3,-12.3C-64.3,-33.5,-48.6,-52.3,-31.1,-62.4C-13.6,-72.5,5.7,-73.9,24.4,-65.4C43.1,-56.9,62.2,-38.5,54.9,-32.3Z" fill="#16A34A"></path></g><g transform="translate(100 100) scale(0.7)"><path d="M54.9,-32.3C66.8,-15.3,69.2,11.2,60.8,32.3C52.4,53.4,33.2,69.1,11.8,72.2C-9.6,75.3,-33.2,65.8,-48.9,49.2C-64.6,32.6,-72.3,8.9,-68.3,-12.3C-64.3,-33.5,-48.6,-52.3,-31.1,-62.4C-13.6,-72.5,5.7,-73.9,24.4,-65.4C43.1,-56.9,62.2,-38.5,54.9,-32.3Z" fill="#FCD34D"></path></g><text x="50" y="120" font-family="Arial" font-size="80" fill="white" font-weight="bold">🌮</text></svg>
+            </div>
+        </div>
+        <p class="mt-2 text-xl font-semibold text-slate-400 tracking-wider">FDF Litomyšl 2025</p>
+    </header>
+
+    <main class="px-4 pb-32 max-w-2xl mx-auto">
+        <!-- Countdown Timer -->
+        <div class="interactive-card text-center p-5 mb-8 rounded-2xl corners">
+            <h2 class="text-md font-bold text-slate-400 mb-4 tracking-widest uppercase">Start Mise za</h2>
+            <div id="countdown" class="flex justify-center items-center space-x-2 sm:space-x-3 text-white">
+                <div><span id="days" class="countdown-box">00</span><span class="text-xs text-slate-500 block mt-2">DNÍ</span></div>
+                <div><span id="hours" class="countdown-box">00</span><span class="text-xs text-slate-500 block mt-2">HOD</span></div>
+                <div><span id="minutes" class="countdown-box">00</span><span class="text-xs text-slate-500 block mt-2">MIN</span></div>
+                <div><span id="seconds" class="countdown-box">00</span><span class="text-xs text-slate-500 block mt-2">SEK</span></div>
+            </div>
+        </div>
+
+        <div class="interactive-card my-8 rounded-2xl">
+            <a href="https://www.google.com/maps/dir/?api=1&destination=Zámek+Litomyšl" target="_blank" class="pulse-btn btn block w-full bg-yellow-400 text-black text-center font-black text-2xl py-6 rounded-2xl uppercase tracking-wider">
+                Navigovat na Místo Určení
+            </a>
+        </div>
+
+        <!-- Schedule -->
+        <div class="interactive-card p-6 mb-8 rounded-2xl">
+            <h2 class="text-2xl font-bold text-white mb-5 tracking-wide">Harmonogram Mise (Sobota)</h2>
+            <div class="border-l-2 border-yellow-400/50 border-dashed">
+                <div class="relative pl-8 pb-8">
+                    <div class="absolute -left-3.5 top-1 flex items-center justify-center w-6 h-6 rounded-full timeline-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-yellow-300"><path d="M12 2L1 9l4 12h14l4-12L12 2zm0 15c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                    </div>
+                    <h3 class="mb-1 text-xl font-semibold text-white">Odjezd z domova</h3>
+                    <time class="block mb-2 text-md font-normal text-yellow-400">5:30 (Transport: Bolt)</time>
+                    <p class="text-base font-normal text-slate-400">Cílový bod: Počernický pivovar.</p>
+                </div>
+                <div class="relative pl-8 pb-8">
+                    <div class="absolute -left-3.5 top-1 flex items-center justify-center w-6 h-6 rounded-full timeline-icon">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-yellow-300"><path d="M12 2L1 9l4 12h14l4-12L12 2zm0 15c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                    </div>
+                    <h3 class="mb-1 text-xl font-semibold text-white">Převzetí Trucku</h3>
+                    <time class="block mb-2 text-md font-normal text-yellow-400">6:00</time>
+                    <p class="text-base font-normal text-slate-400">Aktivace vozidla a odjezd směr FDF.</p>
+                </div>
+                <!-- ... další položky harmonogramu ... -->
+                <div class="relative pl-8 pb-8">
+                    <div class="absolute -left-3.5 top-1 flex items-center justify-center w-6 h-6 rounded-full timeline-icon">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-yellow-300"><path d="M12 2L1 9l4 12h14l4-12L12 2zm0 15c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                    </div>
+                    <h3 class="mb-1 text-xl font-semibold text-white">Check-in v Penzionu</h3>
+                    <time class="block mb-2 text-md font-normal text-yellow-400">ETA: 8:30 - 9:30</time>
+                    <p class="text-base font-normal text-slate-400">Po příjezdu a zabezpečení perimetru.</p>
+                </div>
+                <div class="relative pl-8">
+                    <div class="absolute -left-3.5 top-1 flex items-center justify-center w-6 h-6 rounded-full timeline-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="text-yellow-300"><path d="M12 2L1 9l4 12h14l4-12L12 2zm0 15c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                    </div>
+                    <h3 class="mb-1 text-xl font-semibold text-white">Start Prodeje</h3>
+                    <time class="block mb-2 text-md font-normal text-yellow-400">10:00</time>
+                    <p class="text-base font-normal text-slate-400">So: 10-20h, Ne: 10-18h.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Collapsible Cards -->
+        <div class="space-y-6">
+            <details class="interactive-card rounded-2xl shadow-lg">
+                <summary class="p-5 flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-purple-500/20 text-purple-300 rounded-xl p-3"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-2a4 4 0 0 0-4-4H4a4 4 0 0 0-4 4v2"/><path d="M12 3v2a4 4 0 0 1 4 4h4a4 4 0 0 1 4-4V3"/><path d="M21 12h-2a4 4 0 0 0-4 4v4a4 4 0 0 0 4 4h2"/><path d="M3 12h2a4 4 0 0 1 4-4V4a4 4 0 0 1-4-4H3"/></svg></div><div><h2 class="text-xl font-bold text-white">Ubytování</h2><p class="text-slate-400 text-md">Základna: Pension Kraus</p></div></div><svg class="h-8 w-8 text-slate-500 summary-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></summary>
+                <div class="px-5 pb-5"><div class="border-t border-slate-700 pt-4 mt-2"><p class="font-semibold text-slate-300 text-lg">Havlíčkova 444, Litomyšl, 57001</p><p class="text-md text-slate-400">Check-in: 14:00-20:00, Check-out: do 10:00</p><a href="https://www.google.com/maps/dir/?api=1&destination=Havlíčkova+444,+Litomyšl" target="_blank" class="btn block w-full bg-slate-700 text-white text-center font-semibold mt-4 py-3 rounded-lg text-lg">Navigovat na Základnu</a></div></div>
+            </details>
+            <!-- ... další rozbalovací karty ... -->
+            <details class="interactive-card rounded-2xl shadow-lg">
+                <summary class="p-5 flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-green-500/20 text-green-300 rounded-xl p-3"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 1 0 0-8c-2 0-4 1.33-6 4Z"/><path d="M18 8c0-4.42-3.58-8-8-8s-8 3.58-8 8c0 2.05.79 3.92 2.08 5.34"/><path d="M18 16c0 4.42 3.58 8 8 8s8-3.58 8-8c0-2.05-.79-3.92-2.08-5.34"/></svg></div><div><h2 class="text-xl font-bold text-white">Provozní Info</h2><p class="text-slate-400 text-md">Energie, Voda, Terén...</p></div></div><svg class="h-8 w-8 text-slate-500 summary-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></summary>
+                <div class="px-5 pb-5"><div class="border-t border-slate-700 pt-4 mt-2 space-y-4 text-slate-300 text-lg"><p><b><span class="text-yellow-400">Energie:</span></b> Vlastní prodlužka (max. 50m). Kabely plně rozmotat! Příkon dle přihlášky, přes noc omezeno.</p><p><b><span class="text-yellow-400">Voda:</span></b> Přístupná na místě, nutné vlastní barely.</p><p><b><span class="text-yellow-400">Terén:</span></b> Štěrk. Nutný igelit/koberec pod stánkem proti kontaminaci dlažby (pokuta 5-10k Kč).</p><p><b><span class="text-yellow-400">Odpad:</span></b> Pouze do přistaveného kontejneru. Nenechávat pytle za stánkem.</p></div></div>
+            </details>
+            <details class="interactive-card rounded-2xl shadow-lg">
+                <summary class="p-5 flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-red-500/20 text-red-300 rounded-xl p-3"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H5"/></svg></div><div><h2 class="text-xl font-bold text-white">Finance & Pravidla</h2><p class="text-slate-400 text-md">Provize, Faktury, Protokoly...</p></div></div><svg class="h-8 w-8 text-slate-500 summary-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></summary>
+                <div class="px-5 pb-5"><div class="border-t border-slate-700 pt-4 mt-2 space-y-4 text-slate-300 text-lg"><p><b><span class="text-yellow-400">Provize:</span></b> 5% z obratu (So+Ne), platba v hotovosti v neděli 17-18h. Nutná uzávěrka z kasy.</p><p><b><span class="text-yellow-400">Faktura:</span></b> Nutné uhradit předem, jinak nebude umožněn prodej.</p><p><b><span class="text-yellow-400">Tým FDF:</span></b> 5 porcí zdarma pro tým (na vouchery). Další jídlo si hradí sami.</p><p><b><span class="text-yellow-400">Exfiltrace:</span></b> Není možná předčasně. Balení až v neděli po 18:00.</p></div></div>
+            </details>
+            <details class="interactive-card rounded-2xl shadow-lg">
+                <summary class="p-5 flex justify-between items-center"><div class="flex items-center gap-4"><div class="bg-amber-500/20 text-amber-300 rounded-xl p-3"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div><div><h2 class="text-xl font-bold text-white">Důležité Kontakty</h2><p class="text-slate-400 text-md">Velitelství & Podpora</p></div></div><svg class="h-8 w-8 text-slate-500 summary-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg></summary>
+                <div class="px-5 pb-5"><div class="border-t border-slate-700 pt-4 mt-2 space-y-4"><a href="tel:735082618" class="flex justify-between items-center bg-slate-800/70 p-4 rounded-lg hover:bg-slate-800 transition-colors duration-200"><div><p class="text-lg font-semibold">Usazení / SOS</p><p class="text-sm text-slate-400">Hlavní operační kontakt</p></div><span class="font-semibold text-yellow-400 text-lg">735 082 618</span></a><a href="tel:720481515" class="flex justify-between items-center bg-slate-800/70 p-4 rounded-lg hover:bg-slate-800 transition-colors duration-200"><div><p class="text-lg font-semibold">Elektrikář</p><p class="text-sm text-slate-400">Technická podpora</p></div><span class="font-semibold text-yellow-400 text-lg">720 481 515</span></a></div></div>
+            </details>
+        </div>
+    </main>
+    
+    <footer class="text-center p-4 text-slate-500 text-md fixed bottom-0 left-0 right-0 bg-black/50 backdrop-blur-sm border-t border-yellow-400/10">
+        <p class="font-bold tracking-widest">🍀 HODNĚ ŠTĚSTÍ V PROVOZU! 🍀</p>
+    </footer>
+
+    <!-- Main application script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Countdown Timer ---
+            const countdownContainer = document.getElementById('countdown');
+            if (countdownContainer) {
+                const eventDate = new Date('August 23, 2025 10:00:00').getTime();
+                let countdownInterval = null;
+                const updateCountdown = () => {
+                    const now = new Date().getTime();
+                    const distance = eventDate - now;
+                    if (distance < 0) {
+                        countdownContainer.innerHTML = "<span class='text-3xl font-bold text-green-400 tracking-widest'>MISE PROBÍHÁ!</span>";
+                        if (countdownInterval) clearInterval(countdownInterval);
+                        return;
+                    }
+                    const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const s = Math.floor((distance % (1000 * 60)) / 1000);
+                    document.getElementById('days').innerText = d.toString().padStart(2, '0');
+                    document.getElementById('hours').innerText = h.toString().padStart(2, '0');
+                    document.getElementById('minutes').innerText = m.toString().padStart(2, '0');
+                    document.getElementById('seconds').innerText = s.toString().padStart(2, '0');
+                };
+                countdownInterval = setInterval(updateCountdown, 1000);
+                updateCountdown();
+            }
+
+            // --- Intro Animation ---
+            if (typeof anime === 'function') {
+                const tl = anime.timeline({
+                    easing: 'easeOutExpo',
+                });
+
+                tl.add({
+                    targets: '#scanline',
+                    translateY: [0, window.innerHeight + 100],
+                    opacity: [0.8, 0],
+                    duration: 1000,
+                    delay: 200
+                }).add({
+                    targets: '.interactive-card',
+                    translateY: [30, 0],
+                    opacity: [0, 1],
+                    delay: anime.stagger(100)
+                }, '-=800'); // Start card animation 800ms before scanline finishes
+            }
+            
+            // --- 3D Tilt Effect for Cards ---
+            const cards = document.querySelectorAll('.interactive-card');
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -4; // Max rotation 4 degrees
+                    const rotateY = ((x - centerX) / centerX) * 4; // Max rotation 4 degrees
+                    
+                    card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1200px) rotateX(0) rotateY(0)';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
